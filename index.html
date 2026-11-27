@@ -1302,6 +1302,43 @@
       .hero-emo { top: 14px; font-size: 40px; }
       .cert-card { max-height: 92vh; overflow: auto; }
     }
+    
+    /* ===================== Pictures (standee, QUATEST certificate): fit the screen, tap for full screen ===================== */
+    #mb img.shot { cursor: zoom-in; }
+    .zoomhint { display: block; margin: -2px 0 8px; text-align: center; font-size: 12px; color: var(--mut); }
+    #zoom {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
+      background: #000000e6;
+      cursor: zoom-out;
+      animation: zoomIn .3s cubic-bezier(.2, .9, .25, 1.1) both;
+    }
+    @keyframes zoomIn { from { opacity: 0; transform: scale(.85); } }
+    #zoom img {
+      max-width: 100%;
+      max-height: calc(100% - 28px);
+      object-fit: contain;
+      border-radius: 10px;
+      box-shadow: 0 20px 60px #000a;
+    }
+    #zoom span { font-size: 12px; color: #fff; opacity: .75; }
+
+    /* phone held sideways: show the whole picture without scrolling */
+    @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+      #mb img.shot {
+        width: auto;
+        max-width: 100%;
+        max-height: 56dvh;
+        margin: 8px auto;
+      }
+    }
   </style>
 </head>
  
@@ -1380,6 +1417,11 @@
     <button id="rotok" type="button">Keep playing upright</button>
   </div>
  
+  <!-- Full-screen picture viewer (standee, certificate) -->
+  <div id="zoom" hidden>
+    <img id="zoomimg" alt="">
+    <span>Tap anywhere to close</span>
+  </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 /* ===================== Setup ===================== */
@@ -2941,7 +2983,23 @@ makeQR();
 $('#qr').onclick = () => { $('#qrbig').hidden = false; };
 $('#qrbig').onclick = () => { $('#qrbig').hidden = true; };
 addEventListener('keydown', e => { if (e.key == 'Escape') $('#qrbig').hidden = true; });
- 
+ /* ===================== Tap a picture to see it full screen ===================== */
+// adds a small "tap to enlarge" line under each picture in a station window
+function markZoom() {
+  document.querySelectorAll('#mb img.shot').forEach(img => {
+    if (img.nextElementSibling?.classList.contains('zoomhint')) return;
+    img.insertAdjacentHTML('afterend', '<span class=zoomhint>🔍 Tap the picture to see it full screen</span>');
+  });
+}
+$('#mb').addEventListener('click', e => {
+  if (!e.target.matches('img.shot')) return;
+  $('#zoomimg').src = e.target.src;
+  $('#zoomimg').alt = e.target.alt;
+  $('#zoom').hidden = false;
+});
+$('#zoom').onclick = () => { $('#zoom').hidden = true; };
+addEventListener('keydown', e => { if (e.key == 'Escape') $('#zoom').hidden = true; });
+
 requestAnimationFrame(tick);
 </script>
  
