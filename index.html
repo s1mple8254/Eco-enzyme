@@ -1029,7 +1029,56 @@
     #go:hover span { transform: translateX(4px); }
     .ib-keys { margin: 12px 0 0; text-align: center; font-size: 12px; color: var(--mut); }
     .ib-keys kbd { min-width: 20px; height: 20px; font-size: 10px; }
-  </style>
+ 
+    /* ===================== Live demo: "video" bar showing what the host is doing ===================== */
+    .vid {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 12px 14px 16px;
+      color: #fff;
+      background: linear-gradient(135deg, #0f2223, #1c3a3b);
+      border-radius: 16px;
+      box-shadow: 0 8px 20px #0003;
+      animation: rise .4s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .vid .live {
+      flex: none;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      background: #e0492a;
+      border-radius: 6px;
+      animation: livePulse 1.2s ease-in-out infinite;
+    }
+    @keyframes livePulse { 50% { opacity: .45; } }
+    .vid .act { font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+    .vid .act em {
+      display: inline-block;
+      margin-right: 6px;
+      font-size: 22px;
+      font-style: normal;
+      animation: doing .6s ease-in-out infinite alternate;
+    }
+    @keyframes doing { to { transform: translateY(-3px) rotate(-14deg) scale(1.12); } }
+    /* orange bar fills while this part is playing */
+    .vid > i {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 4px;
+      background: #f26a21;
+      transform-origin: left;
+      animation: vidBar linear both;
+    }
+    @keyframes vidBar { from { transform: scaleX(0); } }
+
+ </style>
 </head>
 
 <body>
@@ -2284,11 +2333,20 @@ function fillFrom(old) {
     els.forEach((e, i) => { e.style.height = target[i]; });
   }));
 }
+// what the host is doing in each part, shown like a live video caption
+const ACT = [
+  ['👋', 'Saying hello and explaining 1 : 3 : 10'],
+  ['🍊', 'Peeling 3 oranges into the jar'],
+  ['🥄', 'Adding 1–2 spoons of sugar'],
+  ['💧', 'Pouring in 100 ml of filtered water'],
+  ['🫙', 'Closing the lid and shaking gently'],
+  ['✨', '3 months later: the finished eco-enzyme']
+];
 
 function dp() {
   clearTimeout(DT);
   const i = DI;
-
+  const ms = DS[i].length * 30 + 1000; // how long this part stays on screen
   const jar = `<div class="jx ${i == 4 ? 'shake' : ''}">
     <i style="height:${i >= 1 ? 32 : 0}px;background:#f2a03d"></i>
     <i style="height:${i >= 2 ? 12 : 0}px;background:#f4f4f0"></i>
@@ -2297,10 +2355,15 @@ function dp() {
 
   const old = olds();
   $('#dm').innerHTML = `
+    <div class=vid>
+      <span class=live>● LIVE</span>
+      <span class=act><em>${ACT[i][0]}</em>${ACT[i][1]}</span>
+      <i style="${i < 5 ? 'animation-duration:' + ms + 'ms' : 'animation:none'}"></i>
+    </div>
     <div class=jb>
       <div>${i < 5 ? jar : SPR}</div>
       <div class=sb>
-        <b>🧑‍🍳 Staff</b>
+               <b>🧑‍🍳 ${HOST.demo}</b>
         <p>${DS[i]}</p>
         <small class=hint>Part ${i + 1} of 6</small>
       </div>
@@ -2309,7 +2372,7 @@ function dp() {
   fillFrom(old);
 
   // auto-advance to the next part
-  if (i < 5) DT = setTimeout(() => { DI++; dp(); }, DS[i].length * 50 + 1800);
+    if (i < 5) DT = setTimeout(() => { DI++; dp(); }, ms);
 }
 
 /* ===================== Hands-on ===================== */
