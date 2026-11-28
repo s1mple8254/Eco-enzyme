@@ -1396,7 +1396,7 @@
           <div><b>6</b><small>stations</small></div>
           <div><b>~100</b><small>students</small></div>
         </div>
-        <p class="ib-you">You are <b>mh</b>, the visitor. Your plan:</p>
+               <p class="ib-you">You are a <b>visitor</b>. The team will guide you. Your plan:</p>
         <ol class="ib-steps">
           <li><span>🗺️</span><div><b>Visit all 6 stations</b><small>Walk around and meet the team</small></div></li>
           <li><span>🧪</span><div><b>Make your own eco-enzyme</b><small>Mix 1 : 3 : 10 with live guidance</small></div></li>
@@ -1476,11 +1476,12 @@ const JC = ['#f8f6e4', '#f6f0cc', '#f1e6aa', '#e6d37c'];
 
 // Staff on the map: position, name, long hair or not, hair colour, two lines they say
 const SF = [
-  { x: 205, y: 170, ox: 30, name: 'Bảo', long: 0, hair: '#2b1d14', say: ['Welcome to our workshop!', 'Start at the standee 🪧'] },
-  { x: 395, y: 170, name: 'Khánh',  long: 1, hair: '#3b2416', say: ['See the jars change colour!', 'Grab your ingredients 🍋'] },
+    { x: 118, y: 300, ox: 58, name: 'Bảo', long: 0, hair: '#2b1d14', say: ['Welcome! Come on in 👋', 'Start at the standee 🪧'] },
+  { x: 395, y: 170, name: 'Khánh',  long: 1, hair: '#3b2416', say: ['See the jars change colour!', 'Week 0 to week 13 🫙'] },
   { x: 275, y: 338, name: 'Mỹ Anh', long: 1, hair: '#1f1612', say: ['Watch me mix it live!', '1 : 3 : 10, easy! 🧪'] },
   { x: 490, y: 338, name: 'Ngọc',   long: 1, hair: '#5a3a22', say: ['Make your own spray!', 'Need help? Ask me 🙋'] },
-  { x: 640, y: 198, name: 'Như',    long: 1, hair: '#2a1a12', say: ['Check in here ✅', 'Get your guide card! 🗒️'] }
+  { x: 640, y: 198, name: 'Như',    long: 1, hair: '#2a1a12', say: ['Check in here ✅', 'Get your guide card! 🗒️'] },
+    { x: 560, y: 170, name: 'MH',     long: 0, hair: '#3a2414', say: ['Pick your ingredients here!', 'Sugar, peels and water 🍊'] }
 ];
 
 /* ===================== Drawing helpers ===================== */
@@ -2438,11 +2439,11 @@ function draw(t) {
   SF.forEach(s => person(s.x, s.y, '#139e9b', s.hair, t, s.long, 1));
 
   // visitor
-  person(P.x, P.y, '#f28c28', '#3a2414', t, 0, 1, WALK);
+    person(P.x, P.y, '#4a7bd0', '#2a1a12', t, 0, 0, WALK);   // the visitor wears their own clothes
 
   // speech bubbles on top of everything; each staff member swaps lines every 4 s
   SF.forEach((s, i) => bubble(s.x, s.y, s.name, s.say[Math.floor(t / 4000 + i) % 2], '#005f66', t, s.ox));
-  bubble(P.x, P.y, 'mh', cur ? 'Let\'s open ' + cur.n + '!' : 'Hi, I\'m mh! 🌿', '#e07b2a', t);
+   bubble(P.x, P.y, NAME || 'You', cur ? 'Let\'s open ' + cur.n + '!' : 'Where do I start? 🤔', '#e07b2a', t);
 }
 
 /* ===================== Game loop ===================== */
@@ -2748,7 +2749,7 @@ function co() {
 
 /* ===================== Modal control ===================== */
 // who looks after each station
-const HOST = { stand: 'Bảo', jars: 'Khánh', ingr: 'Khánh', demo: 'Mỹ Anh', hands: 'Ngọc', out: 'Như' };
+const HOST = { stand: 'Bảo', jars: 'MH', ingr: 'Khánh', demo: 'Mỹ Anh', hands: 'Ngọc', out: 'Như' };
 
 function open(k) {
   seen.add(k);
@@ -2896,8 +2897,31 @@ const STU = [
   { x: 440, y: 441, c: '#f2c94c', h: '#5a3a22', l: 1 },
   { x: 605, y: 441, c: '#8a5cc2', h: '#222',    l: 0 }
 ];
+// visitors waiting at the entrance (they sway a little), and Bảo waving them in
+const CROWD = [
+  { x: 14,  y: 252, c: '#8a5cc2', h: '#2a1a12', l: 1 },
+  { x: 36,  y: 236, c: '#ffffff', h: '#1f1612', l: 0 },
+  { x: 24,  y: 330, c: '#e7741a', h: '#3b2416', l: 0 },
+  { x: 50,  y: 338, c: '#d6455d', h: '#2b1d14', l: 1 },
+  { x: 78,  y: 328, c: '#2f7d4f', h: '#222',    l: 0 },
+  { x: 140, y: 340, c: '#f2c94c', h: '#5a3a22', l: 1 }
+];
 function drawStudents(t) {
   STU.forEach(s => person(s.x, s.y - 6, s.c, s.h, t * .7, s.l, 0, 'sit'));
+  CROWD.forEach((s, i) => person(s.x + Math.sin(t / 900 + i) * 2, s.y, s.c, s.h, t, s.l, 0));
+
+  // Bảo's raised arm, waving (drawn first so his body covers the shoulder)
+  const bao = SF.find(s => s.name == 'Bảo');
+  const by = bao.y + Math.sin(t / 220 + bao.x) * 1.2;
+  const a = -1.1 + Math.sin(t / 160) * .4;
+  g.save();
+  g.translate(bao.x + 10, by - 5);
+  g.rotate(a);
+  g.fillStyle = '#f26a21';
+  g.beginPath(); g.roundRect(0, -2.5, 13, 5, 3); g.fill();
+  g.fillStyle = '#e9b98f';
+  g.beginPath(); g.arc(15, 0, 3, 0, 7); g.fill();
+  g.restore();
 }
 
 // remember visited stations and the name in this browser (safe if storage is blocked)
@@ -2932,7 +2956,7 @@ function celebrate(name) {
       <p class=cert-for>This certifies that</p>
       <p class=cert-name>${esc(name)}</p>
       <p class=cert-text>visited all 6 stations of the eco-enzyme workshop and made a spray bottle with the 1 : 3 : 10 recipe.</p>
-      <div class=cert-foot><span>📅 ${day}</span><span>✍️ Bảo · Khánh · Mỹ Anh · Ngọc · Như</span></div>
+      <div class=cert-foot><span>📅 ${day}</span><span>✍️ Bảo · Khánh · MH · Mỹ Anh · Ngọc · Như </span></div>
       <p class=cert-tip>📸 Take a screenshot to share it!</p>
       <button class=pri id=finx type=button>Close</button>
     </div>`;
